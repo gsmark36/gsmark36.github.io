@@ -1,0 +1,213 @@
+// Page skeleton shared by every skin
+// Two-column layout (profile + stacked section panels)
+// Also the grid layout of timeline entries and publications
+
+$page-top: 48px;  // Space above both columns
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.wrapper {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: $page-top 24px 0;  // the footer supplies the space below itself
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 901px) and (min-height: 620px) {
+  .wrapper > .profile {
+    position: sticky;
+    top: calc(var(--band-height, 0px) + #{$page-top});
+  }
+}
+
+.avatar-wrap {
+  position: relative;
+}
+
+.avatar {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.pub-list,
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// The date column fits "YYYY.MM – YYYY.MM". Date column + gap must equal the Services --date-col (_nasa.scss).
+.entry {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+}
+
+// When any entry in a list has a logo, every entry keeps a logo slot so the text stays in one column.
+.entry-list--logos .entry {
+  grid-template-columns: 144px 44px minmax(0, 1fr);
+}
+
+.entry-logo {
+  align-self: start;
+}
+
+.entry-logo img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.pub {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pub--text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pub-figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.pub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+@media (max-width: 900px) {
+  .wrapper {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px 16px 0;
+  }
+
+  .content {
+    gap: 14px;
+  }
+
+  .profile {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas:
+      "avatar ident"
+      "contact contact";
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .profile > .avatar-wrap { grid-area: avatar; }
+  .profile > .ident { grid-area: ident; }
+  .profile > .contact { grid-area: contact; }
+
+  .profile .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .pub-figure {
+    max-width: 360px;
+  }
+
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .entry-list--logos .entry {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas:
+      "date date"
+      "logo body";
+    column-gap: 12px;
+  }
+
+  .entry-list--logos .entry-date { grid-area: date; }
+  .entry-list--logos .entry-body { grid-area: body; }
+  .entry-list--logos .entry-logo { grid-area: logo; }
+
+  .entry-logo img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+}

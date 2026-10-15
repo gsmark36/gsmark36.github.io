@@ -1,0 +1,35 @@
+# Newest first. Shown by _includes/publications.md.
+
+main:
+
+  - title: Hologram Representation via Quadratic Phase Gaussian Splatting
+    authors: <strong>Haolong Wang</strong>, Yicheng Zhan, Kaan Akşit, Simeng Qiu
+    conference_short: SA'26 TC
+    conference: SIGGRAPH Asia 2026 Technical Communications
+    notes: Oral presentation
+    pdf: https://arxiv.org/pdf/2609.11434
+    code: https://github.com/gsmark36/complex-valued-quadratic-phase-gaussian
+    page: https://gsmark36.github.io/complex-valued-quadratic-phase-gaussian/
+    bibtex: ./assets/paper/cvqpg.txt
+    image: ./assets/paper/cvqpg.png
+
+  - title: Comprehensive Formal Verification of Observational Correctness for the CHERIoT-Ibex Processor
+    authors: Louis-Emile Ploix, Alasdair Armstrong, Tom Melham, Ray Lin, <strong>Haolong Wang</strong>, Anastasia Courtney
+    conference_short: arXiv
+    conference: arXiv:2502.04738, 2025
+    notes: Preprint
+    pdf: https://arxiv.org/pdf/2502.04738
+    page: https://lowrisc.org/news/groundbreaking-formal-verification-further-enhances-the-quality-of-cheriot-ibex/
+    bibtex: ./assets/paper/cheriot.txt
+    image: ./assets/paper/cheriot.png
+
+  # - title: Paper title
+  #   authors: <strong>Name1</strong>, Name2, Name3
+  #   conference_short: Conference Short Name
+  #   conference: Conference Name
+  #   notes: Short note on the paper
+  #   pdf: Link to PDF
+  #   code: Link to code repository
+  #   page: Link to project page
+  #   bibtex: ./assets/paper/bibtex.txt
+  #   image: ./assets/paper/teaser.png

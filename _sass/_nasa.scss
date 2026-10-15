@@ -1,0 +1,772 @@
+// NASA-punk skin inspired by Lone Trail / Starfield / Endfield: 
+// light paper with a contour background, translucent rounded panels, titles with the
+// four-colour stripe, slate lines at the top and bottom, orbit rings around the portrait.
+
+// ---------------------------------------------------------------- fonts (SIL OFL)
+
+$latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+$latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+
+@mixin face($family, $file, $style, $weight, $range, $stretch: normal) {
+  @font-face {
+    font-family: $family;
+    font-style: $style;
+    font-weight: $weight;
+    font-stretch: $stretch;
+    font-display: swap;
+    src: url("../fonts/#{$file}.woff2") format("woff2");
+    unicode-range: $range;
+  }
+}
+
+@include face("Archivo", "archivo-latin-ext", normal, 100 900, $latin-ext, 62% 125%);
+@include face("Archivo", "archivo-latin", normal, 100 900, $latin, 62% 125%);
+@include face("Archivo", "archivo-italic-latin-ext", italic, 100 900, $latin-ext, 62% 125%);
+@include face("Archivo", "archivo-italic-latin", italic, 100 900, $latin, 62% 125%);
+@include face("Space Mono", "space-mono-400-latin-ext", normal, 400, $latin-ext);
+@include face("Space Mono", "space-mono-400-latin", normal, 400, $latin);
+@include face("Space Mono", "space-mono-700-latin-ext", normal, 700, $latin-ext);
+@include face("Space Mono", "space-mono-700-latin", normal, 700, $latin);
+
+// ---------------------------------------------------------------- palette and tokens
+
+$paper: #EEEDE7;      // page background
+$panel: #FFFFFF;      // panel colour (used translucent)
+$photo: #D7D0BE;      // behind the portrait
+$figure: #FFFFFF;     // behind paper figures
+$text: #353B42;       // all text
+$slate: #4C5A68;      // stripe colour #1, secondary text, lines
+$olive: #7A7F4E;      // stripe colour #2
+$ochre: #D2A85E;      // stripe colour #3
+$terracotta: #A8432F; // stripe colour #4 and the accent
+
+:root {
+  --paper: #{$paper};
+  --panel: #{$panel};
+  --panel-surface: #{rgba($panel, 0.77)}; // panel opacity (no blur)
+  --photo: #{$photo};
+  --text: #{$text};
+  --slate: #{$slate};
+  --rule: #{rgba($slate, 0.2)}; // hairlines between items
+  --stripe-1: var(--slate);
+  --stripe-2: #{$olive};
+  --stripe-3: #{$ochre};
+  --stripe-4: #{$terracotta};
+  --signal: var(--stripe-4); // accent colour
+  --radius: 12px;
+  --band-height: 15px; // top and bottom lines
+  --font-sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+// ---------------------------------------------------------------- base
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+p, ul, ol {
+  margin: 0 0 14px;
+}
+
+strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+// All underlines are 1px in the accent colour.
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+// Link hover (outside the sidebar): accent colour and underline.
+a:hover {
+  color: var(--signal);
+  text-decoration-line: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+// Text selection highlight.
+::selection {
+  background: #{rgba($slate, 0.22)};
+  color: var(--text);
+}
+
+.skip-link {
+  background: var(--text);
+  color: var(--panel);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.skip-link:hover {
+  color: var(--panel);
+}
+
+// The ↗ comes from a system font.
+.arrow {
+  display: inline-block;
+  font-family: system-ui, sans-serif;
+  font-weight: 400;
+}
+
+// ---------------------------------------------------------------- panels, stripes and background
+
+// Film grain on the panels: fractal noise in the text colour at 8%.
+$grain: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.21 0 0 0 0 0.23 0 0 0 0 0.26 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E";
+
+.panel {
+  background: url($grain) 0 0 / 160px 160px repeat, var(--panel-surface);
+  border-radius: var(--radius);
+  padding: 26px 28px 28px;
+}
+
+.stripe {
+  display: flex;
+  gap: 5px;
+}
+
+.stripe span {
+  width: 32px;
+  height: 4px;
+}
+
+.stripe span:nth-child(1) { background: var(--stripe-1); }
+.stripe span:nth-child(2) { background: var(--stripe-2); }
+.stripe span:nth-child(3) { background: var(--stripe-3); }
+.stripe span:nth-child(4) { background: var(--stripe-4); }
+
+// The stripe under each title.
+.stripe--rule {
+  margin: 12px 0 16px;
+}
+
+// Full-width lines at the top and bottom of the page.
+.band {
+  height: var(--band-height);
+  background: var(--stripe-1);
+}
+
+// Eased fade: full strength in the bottom quarter, then tapering off.
+$terrain-fade: linear-gradient(to top, black 25%, rgba(0, 0, 0, 0.82) 38%, rgba(0, 0, 0, 0.55) 52%,
+  rgba(0, 0, 0, 0.3) 66%, rgba(0, 0, 0, 0.12) 82%, transparent);
+
+// Contour background fixed to the bottom of the screen, fading upward.
+// The SVG is generated by _tools/contours.py (use different --seed for different patterns).
+.terrain {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 60vh;
+  pointer-events: none;
+  -webkit-mask-image: $terrain-fade;
+  mask-image: $terrain-fade;
+}
+
+// The SVG is used as a mask, so the lines take their colour from --slate.
+.terrain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--slate);
+  -webkit-mask: url("../img/contours.svg") center bottom / cover no-repeat;
+  mask: url("../img/contours.svg") center bottom / cover no-repeat;
+}
+
+// ---------------------------------------------------------------- profile
+
+.role,
+.affiliation {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.role {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.profile .stripe--rule {
+  margin-bottom: 12px;
+}
+
+.avatar-wrap {
+  width: 120px;
+  margin-bottom: 18px;
+}
+
+.avatar {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--photo);
+}
+
+// Orbit rings around the portrait, clipped by the panel, with a circling satellite.
+.profile {
+  padding-bottom: 22px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.orbit {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 333.333%; // the rings are drawn for a 120-unit portrait inside a 400-unit box
+  height: auto;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  fill: none;
+  stroke: var(--slate);
+  stroke-opacity: 0.3;
+  pointer-events: none;
+}
+
+.orbit circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.orbit-dashed {
+  stroke-dasharray: 2 6;
+}
+
+.orbit-satellite {
+  transform-origin: 200px 200px;
+  animation: orbit 60s linear infinite;
+}
+
+.orbit-satellite circle {
+  fill: var(--signal);
+  stroke: none;
+}
+
+.contact {
+  margin-top: 26px;
+}
+
+.email {
+  display: flex;
+  align-items: center;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--slate);
+}
+
+.links li + li {
+  margin-top: 2px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--slate);
+  text-decoration-line: none;
+}
+
+// Fixed-size icons.
+.contact .icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+}
+
+.links .arrow {
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+// Sidebar link hover: underline the label only.
+.links a:hover .label {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+}
+
+// ---------------------------------------------------------------- section content
+
+.section > :last-child {
+  margin-bottom: 0;
+}
+
+.name,
+.section h2 {
+  margin: 0;
+  font-weight: 700;
+  font-stretch: 105%;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.name {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.section h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+// Large lead paragraph for About Me.
+.section--about-me > p:first-of-type {
+  max-width: 40ch;
+  text-wrap: pretty;
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.section--about-me > p:first-of-type a {
+  text-underline-offset: 5px;
+}
+
+.section h3 {
+  margin: 20px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.section h4 {
+  margin: 18px 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.stripe--rule + h4 {
+  margin-top: 0;
+}
+
+.section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.section ul > li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.section ul > li + li {
+  margin-top: 6px;
+}
+
+.section ul > li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 5px;
+  height: 5px;
+  background: var(--slate);
+}
+
+// Dated rows in News and Services (Date | Text).
+.section--news {
+  --date-col: 90px;
+}
+
+// Equals the timeline date column plus its gap (_layout.scss).
+.section--services--activities {
+  --date-col: 160px;
+}
+
+.section--news ul > li,
+.section--services--activities ul > li {
+  padding: 10px 0 10px var(--date-col);
+  text-indent: calc(-1 * var(--date-col));
+}
+
+.section--news ul > li:first-child,
+.section--services--activities ul > li:first-child {
+  padding-top: 0;
+}
+
+.section--news ul > li:last-child,
+.section--services--activities ul > li:last-child {
+  padding-bottom: 0;
+}
+
+.section--news ul > li::before,
+.section--services--activities ul > li::before {
+  display: none;
+}
+
+.section--news ul > li + li,
+.section--services--activities ul > li + li {
+  margin-top: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.section--news li > strong:first-child,
+.section--services--activities li > strong:first-child {
+  display: inline-block;
+  width: var(--date-col);
+  margin-right: -0.21rem; // swallow the space after the date; measured for the body font, re-measure if it changes
+  text-indent: 0;
+  white-space: nowrap; // keeps the News divider on the date's line
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--slate);
+}
+
+.section--news li > strong:first-child::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.95em;
+  margin: 0 12px;
+  vertical-align: -0.12em;
+  background: var(--slate);
+  opacity: 0.45;
+}
+
+.section--services--activities li em {
+  color: var(--slate);
+}
+
+// Narrow screens: the Services date goes above its text.
+@media (max-width: 600px) {
+  .section--services--activities ul > li {
+    padding-left: 0;
+    text-indent: 0;
+  }
+
+  .section--services--activities li > strong:first-child {
+    display: block;
+    width: auto;
+    margin-bottom: 2px;
+  }
+}
+
+// ---------------------------------------------------------------- timeline
+
+.entry {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.entry:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+.entry-date {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--slate);
+}
+
+.entry-name {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.entry-role,
+.entry-details {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.entry-details {
+  margin-top: 2px;
+}
+
+// Logos are toned down to sit with the muted palette.
+.entry-logo img {
+  filter: saturate(0.9);
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+// ---------------------------------------------------------------- publications
+
+.pub {
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.pub:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.pub:last-child {
+  padding-bottom: 0;
+}
+
+.pub-figure img {
+  border-radius: 6px;
+  background: $figure;
+}
+
+// Figures are in greyscale until hovered or focused.
+@media (hover: hover) {
+  .pub-figure img {
+    filter: grayscale(1) contrast(1.08);
+    mix-blend-mode: multiply;
+    transition: filter 0.3s ease;
+  }
+
+  .pub:hover .pub-figure img,
+  .pub:focus-within .pub-figure img {
+    filter: none;
+    mix-blend-mode: normal;
+  }
+}
+
+.pub-title {
+  margin-bottom: 4px;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pub-meta,
+.pub-links a {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pub-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-bottom: 6px;
+  color: var(--slate);
+}
+
+.pub-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--signal);
+}
+
+.pub-note::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+}
+
+.pub-authors,
+.pub-venue {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.pub-venue {
+  margin-top: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pub-links {
+  margin-top: 10px;
+}
+
+.pub-links a {
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--signal);
+  text-decoration-line: none;
+}
+
+.pub-links .arrow {
+  margin-left: 2px;
+  font-size: 12px;
+}
+
+// Restore the shared hover underline.
+.pub-links a:hover {
+  text-decoration-line: underline;
+}
+
+// ---------------------------------------------------------------- footer
+
+// Bottom padding matches the space above the footer.
+.colophon {
+  padding: 8px 4px 22.4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+}
+
+.colophon p {
+  margin: 0 0 4px;
+}
+
+.colophon p:last-child {
+  margin-bottom: 0;
+}
+
+// ---------------------------------------------------------------- entrance motion (CSS only)
+
+@keyframes band-draw {
+  from { transform: scaleX(0); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+// The top line draws in, the panels rise one after another, the rings fade in.
+.band:not(.band--bottom) {
+  transform-origin: left center;
+  animation: band-draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.panel {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+
+@for $i from 1 through 99 {
+  .content > :nth-child(#{$i}) {
+    animation-delay: #{0.2 + $i * 0.07}s;
+  }
+}
+
+.orbit {
+  animation: fade 1.6s ease 0.5s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .panel,
+  .orbit,
+  .orbit-satellite {
+    animation: none;
+  }
+}
+
+// ---------------------------------------------------------------- small screens and print
+
+@media (max-width: 900px) {
+  :root {
+    --band-height: 12px;
+  }
+
+  .panel {
+    padding: 20px 20px 22px;
+  }
+
+  .profile {
+    padding-bottom: 15px;
+  }
+
+  .avatar-wrap {
+    width: 100%;
+    margin: 0;
+  }
+
+  .section--about-me > p:first-of-type {
+    max-width: none;
+    font-size: 20px;
+  }
+
+  .name {
+    font-size: 26px;
+  }
+
+  .contact {
+    margin-top: 18px;
+  }
+
+  .colophon {
+    padding-bottom: 20.4px;
+  }
+
+  .links li + li {
+    margin-top: 0;
+  }
+
+  .section h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .name {
+    font-size: 24px;
+  }
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  .panel {
+    background: none;
+    padding: 0 0 16px;
+    animation: none;
+  }
+
+  .skip-link,
+  .band,
+  .terrain,
+  .orbit {
+    display: none;
+  }
+}

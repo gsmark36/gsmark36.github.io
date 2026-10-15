@@ -1,0 +1,32 @@
+# Newest first. Shown by _includes/timeline.md.
+
+- name: Huawei Technologies UK R&D
+  role: CPU Architecture Intern, Cambridge Research Centre
+  start: 2023.09
+  end: 2024.02
+  logo: ./assets/img/huawei.png
+
+- name: University of Oxford
+  role: Research Assistant, Department of Computer Science
+  start: 2023.07
+  end: 2023.09
+  logo: ./assets/img/oxford.jpeg
+
+- name: University College London
+  role: Research Assistant, Department of Electronic and Electrical Engineering
+  start: 2022.06
+  end: 2022.08
+  logo: ./assets/img/ucl.jpeg
+
+- name: HiRain Technologies
+  role: Automotive Ethernet Test Engineer (Internship)
+  start: 2021.06
+  end: 2021.08
+  logo: ./assets/img/hirain.png
+
+# - name: Company Name
+#   role: Job Title, Team Name
+#   start: 2024.06
+#   end: 2024.09
+#   details: One line on what you worked on
+#   logo: ./assets/img/company.png

@@ -1,0 +1,9 @@
+@misc{ploix2025comprehensiveformalverificationobservational,
+    title={Comprehensive Formal Verification of Observational Correctness for the CHERIoT-Ibex Processor}, 
+    author={Louis-Emile Ploix and Alasdair Armstrong and Tom Melham and Ray Lin and Haolong Wang and Anastasia Courtney},
+    year={2025},
+    eprint={2502.04738},
+    archivePrefix={arXiv},
+    primaryClass={cs.AR},
+    url={https://arxiv.org/abs/2502.04738}, 
+}

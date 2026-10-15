@@ -1,0 +1,33 @@
+# Basic Information
+title: Haolong Wang
+position: PhD Student
+affiliation: Swansea University
+email: haolong.wang (at) swansea.ac.uk
+
+# Search Engine Optimization (SEO)
+# The following information is used to improve the website traffic from search engines.
+keywords: Haolong Wang, Swansea University, academic homepage
+description: Academic homepage of Haolong Wang, PhD student at Swansea University.
+
+# Links
+google_scholar: https://scholar.google.com/citations?user=_tV0YKkAAAAJ
+orcid: https://orcid.org/0009-0003-5174-9230
+# cv_link: assets/files/cv.pdf
+github_link: https://github.com/gsmark36
+linkedin: https://www.linkedin.com/in/haolong-wang-ucl
+# twitter: https://twitter.com/
+
+# Images (profile picture, website's favicon)
+avatar: ./assets/img/photo.jpeg
+favicon: ./assets/img/favicon.svg
+
+# Google Analytics ID
+# google_analytics: G-XXXXXXXXXX
+
+# The following files will be removed from the generated website.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - LICENSE
+  - html_source_file/

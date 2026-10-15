@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{{ site.title }}</title>
+    <meta name="description" content="{{ site.description }}">
+    {% if site.keywords %}
+    <meta name="keywords" content="{{ site.keywords }}">
+    {% endif %}
+    {% if site.canonical %}
+    <link rel="canonical" href="{{ site.canonical }}"/>
+    {% endif %}
+
+    <link rel="icon" href="{{ site.favicon }}" />
+
+    <link rel="preload" href="./assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./assets/fonts/space-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./assets/css/style.css">
+  </head>
+  <body>
+    <div class="band" aria-hidden="true"></div>
+    <div class="terrain" aria-hidden="true"></div>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="wrapper">
+      <header class="panel profile">
+        {% if site.avatar %}
+        <div class="avatar-wrap">
+          {% comment %} Orbit rings drawn for a 120-unit portrait centred in a 400-unit box; the red satellite sits on the 92-unit ring. {% endcomment %}
+          <svg class="orbit" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+            <circle cx="200" cy="200" r="72"/>
+            <circle cx="200" cy="200" r="92"/>
+            <circle class="orbit-dashed" cx="200" cy="200" r="118"/>
+            <circle cx="200" cy="200" r="150"/>
+            <circle cx="200" cy="200" r="190"/>
+            <g class="orbit-satellite"><circle cx="265" cy="135" r="4.5"/></g>
+          </svg>
+          <img class="avatar" src="{{ site.avatar }}" alt="{{ site.title }}">
+        </div>
+        {% endif %}
+
+        <div class="ident">
+          <h1 class="name">{{ site.title }}</h1>
+          <div class="stripe stripe--rule" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          {% if site.position %}
+          <p class="role">{{ site.position }}</p>
+          {% endif %}
+          {% if site.affiliation %}
+          <p class="affiliation">{% if site.affiliation_link %}<a href="{{ site.affiliation_link }}" rel="noopener">{{ site.affiliation }}</a>{% else %}{{ site.affiliation }}{% endif %}</p>
+          {% endif %}
+        </div>
+
+        {% comment %} Icons are inline SVGs from _includes/icons/ (Font Awesome 6.4.2 and Academicons 1.8.6). {% endcomment %}
+        <div class="contact">
+        {% if site.email %}
+        <p class="email"><span class="icon" aria-hidden="true">{% include icons/envelope.svg %}</span>{{ site.email }}</p>
+        {% endif %}
+        <ul class="links">
+          {% if site.google_scholar %}
+          <li><a href="{{ site.google_scholar }}"><span class="icon" aria-hidden="true">{% include icons/google-scholar.svg %}</span><span class="label">Google Scholar</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          {% endif %}
+          {% if site.orcid %}
+          <li><a href="{{ site.orcid }}"><span class="icon" aria-hidden="true">{% include icons/orcid.svg %}</span><span class="label">ORCID</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          {% endif %}
+          {% if site.cv_link %}
+          <li><a href="{{ site.cv_link }}"><span class="icon" aria-hidden="true">{% include icons/cv.svg %}</span><span class="label">CV</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          {% endif %}
+          {% if site.github_link %}
+          <li><a href="{{ site.github_link }}"><span class="icon" aria-hidden="true">{% include icons/github.svg %}</span><span class="label">GitHub</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          {% endif %}
+          {% if site.linkedin %}
+          <li><a href="{{ site.linkedin }}"><span class="icon" aria-hidden="true">{% include icons/linkedin.svg %}</span><span class="label">LinkedIn</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          {% endif %}
+          {% if site.twitter %}
+          <li><a href="{{ site.twitter }}"><span class="icon" aria-hidden="true">{% include icons/x-twitter.svg %}</span><span class="label">X / Twitter</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          {% endif %}
+        </ul>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+      {% comment %}
+        Each "## Heading" in the page becomes its own panel: the rendered HTML is split at every <h2,
+        and each piece is wrapped in a <section> with the identity stripe under its heading.
+        Anything before the first heading gets a panel of its own.
+      {% endcomment %}
+      {% assign chunks = content | split: '<h2' %}
+      {% for chunk in chunks %}
+        {% if forloop.first %}
+          {% assign lead = chunk | strip %}
+          {% if lead != "" %}
+        <section class="panel section">{{ chunk }}</section>
+          {% endif %}
+          {% continue %}
+        {% endif %}
+        {% assign heading_tag = chunk | split: '>' | first %}
+        {% assign section_id = "" %}
+        {% if heading_tag contains 'id="' %}
+          {% assign section_id = heading_tag | split: 'id="' | last | split: '"' | first %}
+        {% endif %}
+        {% assign heading_inner = chunk | split: '</h2>' | first %}
+        {% assign body = chunk | remove_first: heading_inner | remove_first: '</h2>' %}
+        <section class="panel section{% if section_id != "" %} section--{{ section_id }}{% endif %}">
+          <h2{{ heading_inner }}</h2>
+          <div class="stripe stripe--rule" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          {{ body }}
+        </section>
+      {% endfor %}
+
+        <footer class="colophon">
+          <p>{{ site.title | upcase }} | ACADEMIC HOMEPAGE | REV. {{ site.time | date: "%Y.%m.%d" }}</p>
+          <p>NASA Punk | Powered by Jekyll &amp; GitHub Pages</p>
+        </footer>
+      </main>
+    </div>
+    <div class="band band--bottom" aria-hidden="true"></div>
+    {% if site.google_analytics %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ site.google_analytics }}');
+    </script>
+    {% endif %}
+  </body>
+</html>

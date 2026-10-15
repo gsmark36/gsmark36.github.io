@@ -1,0 +1,26 @@
+# Newest first. Shown by _includes/timeline.md.
+
+- name: Swansea University
+  role: PhD in Computer Science
+  start: 2025
+  end: Present
+  logo: ./assets/img/swansea.jpeg
+
+- name: University of Cambridge
+  role: MPhil in Advanced Computer Science
+  start: 2022
+  end: 2023
+  logo: ./assets/img/cambridge.jpeg
+
+- name: University College London
+  role: BEng in Electronic and Electrical Engineering
+  start: 2019
+  end: 2022
+  logo: ./assets/img/ucl.jpeg
+
+# - name: University Name
+#   role: MSc in ...
+#   start: 2023
+#   end: 2024
+#   details: Distinction
+#   logo: ./assets/img/university.png

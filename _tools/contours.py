@@ -1,0 +1,132 @@
+"""Generate the topographic contour background (assets/img/contours.svg).
+
+A smooth random terrain is traced into contour lines with marching squares, 
+Endfield / Starfield style: thin lines, every fifth one a slightly heavier index contour, 
+optionally a few scattered dots (--dots). Pure standard library; a different --seed gives 
+a different terrain, and the dots never change the terrain of a given seed.
+
+python3 _tools/contours.py --seed 42 --out assets/img/contours.svg
+"""
+import argparse
+import math
+import random
+
+W, H, STEP = 1600, 560, 8          # SVG size in user units, sampling grid step
+LEVELS = 26                        # number of contour levels
+STROKE = "#000"                    # shapes only: the page colours the lines (CSS mask + --slate)
+
+# Marching-squares lookup: corner mask -> pairs of cell edges (0 top, 1 right, 2 bottom, 3 left).
+CASES = {1: [(3, 0)], 2: [(0, 1)], 3: [(3, 1)], 4: [(1, 2)], 5: [(3, 0), (1, 2)], 6: [(0, 2)],
+         7: [(3, 2)], 8: [(2, 3)], 9: [(0, 2)], 10: [(0, 1), (2, 3)], 11: [(1, 2)], 12: [(1, 3)],
+         13: [(0, 1)], 14: [(3, 0)]}
+
+
+def terrain(rng):
+    """Height field: a slope rising toward the bottom plus scattered hills and hollows."""
+    bumps = [(rng.uniform(-80, W + 80), rng.uniform(40, H + 100), rng.uniform(50, 220),
+              rng.uniform(0.5, 1.5) * rng.choice([1, 1, -1])) for _ in range(40)]
+
+    def height(x, y):
+        h = 2.4 * (y / H) + 0.3 * math.sin(x / 150.0 + y / 210.0)
+        for bx, by, r, a in bumps:
+            h += a * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (2 * r * r))
+        return h
+
+    nx, ny = W // STEP + 1, H // STEP + 1
+    return [[height(i * STEP, j * STEP) for i in range(nx)] for j in range(ny)]
+
+
+def segments(grid, level):
+    def cross(p, q, a, b):
+        t = (level - a) / (b - a) if b != a else 0.5
+        return (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
+
+    segs = []
+    for j in range(len(grid) - 1):
+        for i in range(len(grid[0]) - 1):
+            x0, y0, x1, y1 = i * STEP, j * STEP, (i + 1) * STEP, (j + 1) * STEP
+            a, b, c, d = grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]
+            mask = (a > level) | (b > level) << 1 | (c > level) << 2 | (d > level) << 3
+            if mask in (0, 15):
+                continue
+            edge = {0: cross((x0, y0), (x1, y0), a, b), 1: cross((x1, y0), (x1, y1), b, c),
+                    2: cross((x1, y1), (x0, y1), c, d), 3: cross((x0, y1), (x0, y0), d, a)}
+            segs += [(edge[s], edge[t]) for s, t in CASES[mask]]
+    return segs
+
+
+def chain(segs):
+    """Join segments that share endpoints into polylines."""
+    key = lambda p: (round(p[0], 2), round(p[1], 2))
+    ends = {}
+    for n, (p, q) in enumerate(segs):
+        ends.setdefault(key(p), []).append(n)
+        ends.setdefault(key(q), []).append(n)
+    used, lines = set(), []
+    for n in range(len(segs)):
+        if n in used:
+            continue
+        used.add(n)
+        line = list(segs[n])
+        for at_end in (True, False):
+            while True:
+                tip = line[-1] if at_end else line[0]
+                nxt = [m for m in ends.get(key(tip), []) if m not in used]
+                if not nxt:
+                    break
+                used.add(nxt[0])
+                p, q = segs[nxt[0]]
+                point = q if key(p) == key(tip) else p
+                line.append(point) if at_end else line.insert(0, point)
+        lines.append(line)
+    return lines
+
+
+def path_data(points):
+    """Smooth polyline: quadratic curves through the midpoints of every other sample."""
+    pts = points[::2] + ([points[-1]] if len(points) % 2 == 0 else [])
+    d = "M%.1f %.1f" % pts[0]
+    for i in range(1, len(pts) - 1):
+        mx, my = (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2
+        d += "Q%.1f %.1f %.1f %.1f" % (pts[i][0], pts[i][1], mx, my)
+    return d + "L%.1f %.1f" % pts[-1]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--out", default="assets/img/contours.svg")
+    ap.add_argument("--dots", type=int, default=0, help="number of scattered dots (default none)")
+    args = ap.parse_args()
+    rng = random.Random(args.seed)
+
+    grid = terrain(rng)
+    lo, hi = min(map(min, grid)), max(map(max, grid))
+    lines, index_lines = [], []
+    for n in range(LEVELS):
+        level = lo + (hi - lo) * (n + 0.5) / LEVELS
+        for line in chain(segments(grid, level)):
+            if len(line) >= 6:
+                (index_lines if n % 5 == 4 else lines).append(path_data(line))
+
+    dots = "".join('<circle cx="%.0f" cy="%.0f" r="%.1f"/>' % (
+        rng.uniform(40, W - 40), rng.uniform(60, H - 20), rng.choice([1.6, 1.6, 2.2, 3.2]))
+        for _ in range(args.dots))
+
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
+           '<!-- generated by _tools/contours.py, seed {seed} -->'
+           '<style>path{{vector-effect:non-scaling-stroke;fill:none;stroke:{c}}}</style>'
+           '<g stroke-width="1" stroke-opacity=".26">{lines}</g>'
+           '<g stroke-width="1.6" stroke-opacity=".38">{index}</g>'
+           '{dots}</svg>\n').format(
+        w=W, h=H, seed=args.seed, c=STROKE,
+        dots='<g fill="%s" fill-opacity=".45">%s</g>' % (STROKE, dots) if dots else "",
+        lines="".join('<path d="%s"/>' % d for d in lines),
+        index="".join('<path d="%s"/>' % d for d in index_lines))
+    with open(args.out, "w") as f:
+        f.write(svg)
+    print("%s: %d lines, %d index lines, %d KB" % (args.out, len(lines), len(index_lines), len(svg) // 1024))
+
+
+if __name__ == "__main__":
+    main()
