@@ -17,8 +17,7 @@ My research lies at the intersection of physics, algorithms, and computing syste
 
 ## News
 
--**2026.12** We presented our work [Hologram Representation via Quadratic Phase Gaussian Splatting](https://doi.org/10.1145/3829339.3847858) at [SIGGRAPH Asia 2026](https://asia.siggraph.org/2026/) in Kuala Lumpur, Malaysia.
-
+- **2026.12** We presented our work [Hologram Representation via Quadratic Phase Gaussian Splatting](https://doi.org/10.1145/3829339.3847858) at [SIGGRAPH Asia 2026](https://asia.siggraph.org/2026/) in Kuala Lumpur, Malaysia.
 - **2026.09** Our paper [Hologram Representation via Quadratic Phase Gaussian Splatting](https://doi.org/10.1145/3829339.3847858) has been accepted to SIGGRAPH Asia 2026 Technical Communications.
 
 {% include_relative _includes/publications.md %}
